@@ -21,7 +21,7 @@ export const useDeleteTransaction = (id?: string) => {
     },
     onSuccess: () => {
       toast.success("Transcation deleted");
-      queryClient.invalidateQueries({ queryKey: ["transcations"] });
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["transcation", { id }] });
     },
     onError: (error) => {

@@ -9,9 +9,9 @@ import * as z from "zod";
 import { error } from "console";
 
 const app = new Hono()
-  .get("/", clerkMiddleware(), async (c) => {
-    const auth = getAuth(c);
-    if (!auth?.userId) {
+  .get("/",  async (c) => {
+    const user = await currentUser();
+    if (!user?.id) {
       return c.json(
         {
           error: "Unauthorized",
@@ -25,7 +25,7 @@ const app = new Hono()
         name: account.name,
       })
       .from(account)
-      .where(eq(account.userId, auth.userId));
+      .where(eq(account.userId, user.id));
     return c.json({ data });
   })
   .get(

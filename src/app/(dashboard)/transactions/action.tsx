@@ -11,14 +11,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Edit, MoreVertical, Trash } from "lucide-react";
 import { UseConfirm } from "@/hooks/use-confirm";
-import { useOpenCategories } from "@/features/categories/hooks/use-open-categories";
-import { useDeletCategory } from "@/features/categories/api/use-delete-categories";
+import { useOpenTranscations } from "@/features/transcations/hooks/use-open-transcations";
+import { useDeleteTransaction } from "@/features/transcations/api/use-delete-transcation";
 interface Props {
   id: string;
 }
 export const Actions = ({ id }: Props) => {
-  const { onOpen, onClose, } = useOpenCategories();
-  const deleteMutation = useDeletCategory(id);
+  const { onOpen, onClose } = useOpenTranscations();
+  const deleteMutation = useDeleteTransaction(id);
   const [ConfirmationDialog, confirm] = UseConfirm(
     "Are you sure?",
     "You are about to delete this data"

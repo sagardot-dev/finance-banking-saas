@@ -26,7 +26,7 @@ export const useEditTranscation = (id?: string) => {
     },
     onSuccess: () => {
       toast.success("Account Transcation");
-      queryClient.invalidateQueries({ queryKey: ["transcations"] });
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
       queryClient.invalidateQueries({ queryKey: ["transcation", { id }] });
     },
     onError: (error) => {

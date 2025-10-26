@@ -27,7 +27,8 @@ export const useEditAccount = (id?: string) => {
     onSuccess: () => {
       toast.success("Account updated");
       queryClient.invalidateQueries({ queryKey: ["accounts"] });
-      queryClient.invalidateQueries({ queryKey: ["account", {id}] });
+      queryClient.invalidateQueries({ queryKey: ["account", { id }] });
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
     onError: (error) => {
       toast.error(error?.message || "Something went wrong");

@@ -8,9 +8,9 @@ import { currentUser } from "@clerk/nextjs/server";
 import * as z from "zod";
 
 const app = new Hono()
-  .get("/", clerkMiddleware(), async (c) => {
-    const auth = getAuth(c);
-    if (!auth?.userId) {
+  .get("/", async (c) => {
+    const user = await currentUser();
+    if (!user?.id) {
       return c.json(
         {
           error: "Unauthorized",
@@ -24,7 +24,7 @@ const app = new Hono()
         name: categories.name,
       })
       .from(categories)
-      .where(eq(categories.userId, auth.userId));
+      .where(eq(categories.userId, user.id));
     return c.json({ data });
   })
   .get(
