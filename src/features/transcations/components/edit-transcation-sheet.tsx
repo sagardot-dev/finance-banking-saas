@@ -104,7 +104,7 @@ export const EditTranscationSheet = () => {
     value: cat.id,
   }));
 
-    useEffect(() => {
+  useEffect(() => {
     setMounted(true);
   }, []);
 

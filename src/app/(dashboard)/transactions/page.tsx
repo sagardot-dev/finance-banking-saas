@@ -1,9 +1,9 @@
 "use client";
 
-import React, { Suspense } from "react";
+import React, { Suspense, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader, PlusIcon } from "lucide-react";
+import { ArrowUp, Loader, PlusIcon } from "lucide-react";
 import { columns } from "./columns";
 import { DataTable } from "@/components/global/data-table";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,8 +12,21 @@ import { useNewtransaction } from "@/features/transcations/hooks/use-new-transac
 import { useBulkDeleteTrancations } from "@/features/transcations/api/use-bulk-delete";
 import { useGetTranscations } from "@/features/transcations/api/use-get-transcations";
 import { useSearchParams } from "next/navigation";
+import { UploadButton } from "./upload-button";
+
+enum VARIENT {
+  LIST = "LIST",
+  IMPORT = "IMPORT",
+}
+
+const INITIAL_IMPORT_RESULT = {
+  data: [],
+  error: [],
+  meta: {},
+};
 
 const Page = () => {
+  const [variant, setVarient] = useState<VARIENT>(VARIENT.LIST);
   const params = useSearchParams();
   const from = params.get("from") || "";
   const to = params.get("to") || "";
@@ -53,17 +66,28 @@ const Page = () => {
     );
   }
 
+  if (variant === VARIENT.IMPORT) {
+    return (
+      <>
+        <div>This is a screen for import</div>
+      </>
+    );
+  }
+
   return (
     <div className="max-w-screen-2xl mx-auto w-full pb-10 -mt-35 ">
       <Card className=" border-none border-0 drop-shadow-md">
-        <CardHeader className="  gap-y-2 lg:flex lg:items-center lg:justify-between">
+        <CardHeader className=" flex justify-start items-center flex-wrap gap-x-5 gap-y-2 lg:flex lg:items-center lg:justify-between">
           <CardTitle className=" text-xl line-clamp-1 text-center">
             Transaction History
           </CardTitle>
-          <Button onClick={onOpen} className=" text-accent">
-            <PlusIcon className=" size-4" />
-            Add new
-          </Button>
+          <div className=" flex justify-center items-center gap-x-4">
+            <Button onClick={onOpen} className=" text-accent">
+              <PlusIcon className=" size-4" />
+              Add new
+            </Button>
+            <UploadButton onUpload={() => {}} />
+          </div>
         </CardHeader>
         <CardContent>
           <DataTable
