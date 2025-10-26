@@ -23,7 +23,7 @@ export const useBulkUploadTrancations = () => {
     },
     onSuccess: () => {
       toast.success("Transcations are created!");
-      queryClient.invalidateQueries({ queryKey: ["transcations"] });
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
     onError: (error) => {
       toast.error(error?.message || "Failed to upload transcations");

@@ -1,9 +1,8 @@
 import { db } from "@/db";
 import { Hono } from "hono";
-import { clerkMiddleware, getAuth } from "@hono/clerk-auth";
 import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { zValidator } from "@hono/zod-validator";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@clerk/nextjs/server";
 import * as z from "zod";
 import {
   transcations,
@@ -254,9 +253,12 @@ const app = new Hono()
         .update(transcations)
         .set(values)
         .where(
-          inArray(
-            transcations.id,
-            sql`(select id from ${transactionsToUpdate})`
+          and(
+            inArray(
+              transcations.id,
+              sql`(select id from ${transactionsToUpdate})`
+            ),
+            eq(transcations.id, id)
           )
         )
         .returning();
@@ -294,9 +296,12 @@ const app = new Hono()
         .with(transactionsToDelete)
         .delete(transcations)
         .where(
-          inArray(
-            transcations.id,
-            sql`(select id from ${transactionsToDelete})`
+          and(
+            inArray(
+              transcations.id,
+              sql`(select id from ${transactionsToDelete})`
+            ),
+            eq(transcations.id, id)
           )
         )
         .returning({

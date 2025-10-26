@@ -21,7 +21,7 @@ export const useCreateTranscation = () => {
     },
     onSuccess: () => {
       toast.success("Transcation created");
-      queryClient.invalidateQueries({ queryKey: ["transcations"] });
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
     onError: (error) => {
       toast.error(error?.message || "Something went wrong");

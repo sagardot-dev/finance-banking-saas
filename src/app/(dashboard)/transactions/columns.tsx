@@ -11,6 +11,8 @@ import { Actions } from "./action";
 import { format } from "date-fns";
 import { convertMiliToAmount, formatCurrency } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { AccountColumn } from "./account-column";
+import { CategoryColumn } from "./category-column";
 
 // This type is used to define the shape of our data.
 // You can use a Zod schema here if you want.
@@ -74,7 +76,11 @@ export const columns: ColumnDef<ResponseType>[] = [
       );
     },
     cell: ({ row }) => {
-      return <span>{row.original.category}</span>;
+      return <CategoryColumn 
+      id={row.original.id}
+      categoryId={row.original.categoryId || ''}
+      category={row.original.category || 'Uncategorized'}
+      />;
     },
   },
   {
@@ -91,7 +97,10 @@ export const columns: ColumnDef<ResponseType>[] = [
       );
     },
     cell: ({ row }) => {
-      return <span>{row.original.account}</span>;
+      return <AccountColumn 
+      accountId={row.original.accountId || row.original.id}
+      account={row.original.account}
+      />
     },
   },
   {

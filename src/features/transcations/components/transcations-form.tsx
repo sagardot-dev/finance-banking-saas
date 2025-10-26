@@ -201,7 +201,7 @@ export const TranscationForm = ({
           </Button>
           {!!id && (
             <Button
-              onClick={onDelete}
+              onClick={handleDelete}
               variant={"outline"}
               disabled={disable}
               className=" w-full"

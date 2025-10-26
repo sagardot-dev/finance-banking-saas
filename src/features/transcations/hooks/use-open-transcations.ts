@@ -7,7 +7,7 @@ type Props = {
   id?: string
 };
 
-export const useOpenAccount = create<Props>((set) => ({
+export const useOpenTranscations = create<Props>((set) => ({
   id : undefined,
     isOpen: false,
   onClose: () => set({ isOpen: false, id: undefined }),
