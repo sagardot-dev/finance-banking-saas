@@ -20,10 +20,10 @@ const app = new Hono().get(
   ),
   async (c) => {
     const user = await currentUser();
+    if (!user?.id) return c.json({ error: "Unauthorized" }, 401);
+
     const { from, to, accountId } = c.req.valid("query");
-    if (!user?.id) {
-      return c.json({ error: "Unthorized" }, 401);
-    }
+
     const defaultTo = new Date();
     const defaultFrom = subDays(defaultTo, 30);
 
@@ -31,25 +31,21 @@ const app = new Hono().get(
       ? parse(from, "yyyy-MM-dd", new Date())
       : defaultFrom;
     const endDate = to ? parse(to, "yyyy-MM-dd", new Date()) : defaultTo;
+
     const periodLength = differenceInDays(endDate, startDate) + 1;
     const lastPeriodStart = subDays(startDate, periodLength);
     const lastPeriodEnd = subDays(endDate, periodLength);
 
-    async function fetchFinancialData(
-      userId: string,
-      startDate: Date,
-      endDate: Date
-    ) {
-      return await db
+    
+    async function fetchFinancialData(userId: string, start: Date, end: Date) {
+      const [data] = await db
         .select({
-          income:
-            sql`SUM(CASE WHEN ${transcations.amount} >= 0 THEN ${transcations.amount} ELSE 0 END)`.mapWith(
-              Number
-            ),
-          expenses:
-            sql`SUM(CASE WHEN ${transcations.amount} < 0 THEN ${transcations.amount} ELSE 0 END)`.mapWith(
-              Number
-            ),
+          income: sql`
+            SUM(CASE WHEN ${transcations.amount} >= 0 THEN ${transcations.amount} ELSE 0 END)
+          `.mapWith(Number),
+          expenses: sql`
+            SUM(CASE WHEN ${transcations.amount} < 0 THEN ${transcations.amount} ELSE 0 END)
+          `.mapWith(Number),
           remaining: sum(transcations.amount).mapWith(Number),
         })
         .from(transcations)
@@ -58,18 +54,24 @@ const app = new Hono().get(
           and(
             accountId ? eq(transcations.accountId, accountId) : undefined,
             eq(account.userId, userId),
-            gte(transcations.date, startDate),
-            lte(transcations.date, endDate)
+            gte(transcations.date, start),
+            lte(transcations.date, end)
           )
         );
+
+      return {
+        income: data?.income ?? 0,
+        expenses: data?.expenses ?? 0,
+        remaining: data?.remaining ?? 0,
+      };
     }
 
-    const [currentPeriod] = await fetchFinancialData(
+    const currentPeriod = await fetchFinancialData(user.id, startDate, endDate);
+    const lastPeriod = await fetchFinancialData(
       user.id,
-      startDate,
-      endDate
+      lastPeriodStart,
+      lastPeriodEnd
     );
-    const [lastPeriod] = await fetchFinancialData(user.id, startDate, endDate);
 
     const incomeChange = calculatePercentageChange(
       currentPeriod.income,
@@ -84,7 +86,8 @@ const app = new Hono().get(
       lastPeriod.remaining
     );
 
-    const category = await db
+    // Categories
+    const categoriesData = await db
       .select({
         name: categories.name,
         value: sql`SUM(ABS(${transcations.amount}))`.mapWith(Number),
@@ -104,21 +107,14 @@ const app = new Hono().get(
       .groupBy(categories.name)
       .orderBy(desc(sql`SUM(ABS(${transcations.amount}))`));
 
-    const topCategories = category.slice(0, 3);
-    const otherCategories = category.slice(3);
-    const othetSum = otherCategories.reduce(
-      (sum, current) => sum + current.value,
-      0
-    );
+    const topCategories = categoriesData.slice(0, 3);
+    const otherCategories = categoriesData.slice(3);
+    const otherSum = otherCategories.reduce((sum, c) => sum + c.value, 0);
 
-    const finalCategories = topCategories;
-    if (otherCategories.length > 0) {
-      finalCategories.push({
-        name: "Other",
-        value: othetSum,
-      });
-    }
+    const finalCategories = [...topCategories];
+    if (otherSum > 0) finalCategories.push({ name: "Other", value: otherSum });
 
+    // Active days
     const activeDays = await db
       .select({
         date: transcations.date,
@@ -144,21 +140,19 @@ const app = new Hono().get(
       .groupBy(transcations.date)
       .orderBy(transcations.date);
 
-      const days = fillMisiingDays(
-        activeDays,
-        startDate,
-        endDate
-      )
+    const days = fillMisiingDays(activeDays, startDate, endDate);
 
     return c.json({
-      currentPeriod,
-      lastPeriod,
-      incomeChange,
-      expenseChange,
-      remainChange,
-      finalCategories,
-      activeDays,
-      days,
+      data: {
+        remaningAmount: currentPeriod.remaining,
+        remainChange,
+        incomeAmount: currentPeriod.income,
+        incomeChange,
+        expenseAmout: currentPeriod.expenses,
+        expenseChange,
+        categoried: finalCategories,
+        days,
+      },
     });
   }
 );

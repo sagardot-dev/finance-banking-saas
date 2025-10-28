@@ -1,14 +1,9 @@
-'use client'
-import { Button } from "@/components/ui/button";
-import { useNewAccount } from "@/features/accounts/hooks/use-newaccount";
+import { DataGrid } from "@/components/dashboard-components/data-grid";
 
 export default function Home() {
-    const {onOpen} = useNewAccount();
   return (
-    <div>
-      <Button onClick={onOpen}>
-        Open
-      </Button>
+    <div className=" max-w-screen-2xl mx-auto w-full pb-10 -mt-24 !z-10">
+     <DataGrid/>
     </div>
   );
 }
