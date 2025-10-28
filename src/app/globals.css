@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -137,4 +136,9 @@ body {
 
 button {
   cursor: pointer;
+}
+
+svg:focus {
+  outline: none;
+  border: none;
 }
