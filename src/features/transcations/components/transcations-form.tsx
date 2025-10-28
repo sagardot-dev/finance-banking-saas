@@ -20,7 +20,7 @@ import Select from "@/components/global/selected";
 import { DatePicker } from "@/components/global/date-picker";
 import { Textarea } from "@/components/ui/textarea";
 import AmountInput from "@/components/global/amount-input";
-import { convertAmountToMili } from "@/lib/utils";
+import { convertAmountToMili, convertMiliToAmount } from "@/lib/utils";
 
 const formSchema = z.object({
   date: z.date(),
@@ -165,7 +165,10 @@ export const TranscationForm = ({
               <FormControl>
                 <AmountInput
                   {...field}
-                  value={field.value ?? ""}
+                  value={
+                    (field.value) ??
+                    ""
+                  }
                   onValueChange={field.onChange}
                   disable={disable}
                   placeholder="0.00"

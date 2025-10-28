@@ -20,6 +20,7 @@ import { useCreateCategory } from "@/features/categories/api/use-create-category
 import { useGetCategories } from "@/features/categories/api/use-get-categories";
 import { useCreateAccount } from "@/features/accounts/api/use-create-accont";
 import { useGetAcconts } from "@/features/accounts/api/use-get-accounts";
+import { convertMiliToAmount } from "@/lib/utils";
 
 const formSchema = insertTransactionSchema.omit({
   id: true,
@@ -44,7 +45,10 @@ export const EditTranscationSheet = () => {
     ? {
         accountId: transactionQuery.data.accountId ?? "",
         categoryId: transactionQuery.data.categoryId ?? "",
-        amount: transactionQuery.data.amount.toString(),
+        amount: convertMiliToAmount(
+          Number(transactionQuery.data.amount)
+        ).toString(),
+
         date: transactionQuery.data.date
           ? new Date(transactionQuery.data.date)
           : new Date(),
