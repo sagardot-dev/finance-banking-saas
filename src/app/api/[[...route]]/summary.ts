@@ -36,7 +36,6 @@ const app = new Hono().get(
     const lastPeriodStart = subDays(startDate, periodLength);
     const lastPeriodEnd = subDays(endDate, periodLength);
 
-    
     async function fetchFinancialData(userId: string, start: Date, end: Date) {
       const [data] = await db
         .select({
@@ -123,7 +122,7 @@ const app = new Hono().get(
             Number
           ),
         expense:
-          sql`SUM(CASE WHEN ${transcations.amount} < 0 THEN ${transcations.amount} ELSE 0 END)`.mapWith(
+          sql`SUM(CASE WHEN ${transcations.amount} < 0 THEN ABS(${transcations.amount}) ELSE 0 END)`.mapWith(
             Number
           ),
       })

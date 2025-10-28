@@ -8,7 +8,9 @@ import {
   ResponsiveContainer,
   XAxis,
   CartesianGrid,
+  Tooltip,
 } from "recharts";
+import { ToolTips } from "../ui/tool-tip";
 
 type Props = {
   data: {
@@ -55,6 +57,7 @@ export const AreaVariant = ({ data }: Props) => {
           stroke="#3d82f6"
           fill="url(#income)"
         />
+        <Tooltip content={<ToolTips/>} />
         <Area
           type="monotone"
           dataKey="expense"
