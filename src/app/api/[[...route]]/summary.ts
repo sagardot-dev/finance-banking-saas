@@ -1,9 +1,10 @@
 import { db } from "@/db";
-import { account, transcations } from "@/db/schema";
+import { account, categories, transcations } from "@/db/schema";
+import { calculatePercentageChange, fillMisiingDays } from "@/lib/utils";
 import { currentUser } from "@clerk/nextjs/server";
 import { zValidator } from "@hono/zod-validator";
 import { differenceInDays, parse, subDays } from "date-fns";
-import { and, eq, gte, lte, sql, sum } from "drizzle-orm";
+import { and, desc, eq, gte, lt, lte, sql, sum } from "drizzle-orm";
 import { Hono } from "hono";
 import * as z from "zod";
 
@@ -70,9 +71,94 @@ const app = new Hono().get(
     );
     const [lastPeriod] = await fetchFinancialData(user.id, startDate, endDate);
 
+    const incomeChange = calculatePercentageChange(
+      currentPeriod.income,
+      lastPeriod.income
+    );
+    const expenseChange = calculatePercentageChange(
+      currentPeriod.expenses,
+      lastPeriod.expenses
+    );
+    const remainChange = calculatePercentageChange(
+      currentPeriod.remaining,
+      lastPeriod.remaining
+    );
+
+    const category = await db
+      .select({
+        name: categories.name,
+        value: sql`SUM(ABS(${transcations.amount}))`.mapWith(Number),
+      })
+      .from(transcations)
+      .innerJoin(account, eq(transcations.accountId, account.id))
+      .innerJoin(categories, eq(transcations.categoryId, categories.id))
+      .where(
+        and(
+          accountId ? eq(transcations.accountId, accountId) : undefined,
+          eq(account.userId, user.id),
+          lt(transcations.amount, 0),
+          gte(transcations.date, startDate),
+          lte(transcations.date, endDate)
+        )
+      )
+      .groupBy(categories.name)
+      .orderBy(desc(sql`SUM(ABS(${transcations.amount}))`));
+
+    const topCategories = category.slice(0, 3);
+    const otherCategories = category.slice(3);
+    const othetSum = otherCategories.reduce(
+      (sum, current) => sum + current.value,
+      0
+    );
+
+    const finalCategories = topCategories;
+    if (otherCategories.length > 0) {
+      finalCategories.push({
+        name: "Other",
+        value: othetSum,
+      });
+    }
+
+    const activeDays = await db
+      .select({
+        date: transcations.date,
+        income:
+          sql`SUM(CASE WHEN ${transcations.amount} >= 0 THEN ${transcations.amount} ELSE 0 END)`.mapWith(
+            Number
+          ),
+        expense:
+          sql`SUM(CASE WHEN ${transcations.amount} < 0 THEN ${transcations.amount} ELSE 0 END)`.mapWith(
+            Number
+          ),
+      })
+      .from(transcations)
+      .innerJoin(account, eq(transcations.accountId, account.id))
+      .where(
+        and(
+          accountId ? eq(transcations.accountId, accountId) : undefined,
+          eq(account.userId, user.id),
+          gte(transcations.date, startDate),
+          lte(transcations.date, endDate)
+        )
+      )
+      .groupBy(transcations.date)
+      .orderBy(transcations.date);
+
+      const days = fillMisiingDays(
+        activeDays,
+        startDate,
+        endDate
+      )
+
     return c.json({
       currentPeriod,
       lastPeriod,
+      incomeChange,
+      expenseChange,
+      remainChange,
+      finalCategories,
+      activeDays,
+      days,
     });
   }
 );
